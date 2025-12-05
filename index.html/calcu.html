@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calculator
+</title>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f9b6e2, #c796ce);
+        font-family: Georgia, 'Times New Roman', Times, serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        flex-direction: column;
+    }
+
+    .calc-container {
+        background: white;
+        width: 300px;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 0 12px #9b1b81;
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 10px;
+        color: #ff62b3;
+        font-weight: bold;
+    }
+
+    #display {
+        width: 100%;
+        height: 60px;
+        font-size: 28px;
+        text-align: right;
+        padding: 10px;
+        border: 2px solid #ff8de7;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        box-sizing: border-box;
+        color: #cd1791;
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    }
+
+    .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+
+    /* Numeric buttons */
+    .numeric {
+        background: #ffd1dc;  /* light pink */
+        font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+        color: #613957;
+        font-weight: bold;
+        transition: 0.2s;
+        border: none;
+        border-radius: 10px;
+        padding: 15px;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .numeric:hover {
+        background: #ffb6c1;
+    }
+
+    .numeric:active {
+        transform: scale(0.9);
+    }
+
+    /* Other buttons */
+    button.operator, button.clear, button.equal, #historyToggle {
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        border: none;
+        border-radius: 10px;
+        padding: 15px;
+        font-size: 20px;
+        transition: 0.2s;
+        font-family: Georgia, 'Times New Roman', Times, serif;
+    }
+
+    button.operator {
+        background: #d331b6; /* deep pink for +, -, /, * */
+    }
+
+    button.operator:hover {
+        background: #b22a95;
+    }
+
+    button.operator:active {
+        transform: scale(0.9);
+    }
+
+    button.clear {
+        background: #ff6f91; /* distinct pink for C */
+    }
+
+    button.clear:hover {
+        background: #e05a7a;
+    }
+
+    button.clear:active {
+        transform: scale(0.9);
+    }
+
+    button.equal {
+        background: #9d1d8c; /* strong pink for = */
+        grid-column: span 4;
+        padding: 15px;
+        font-size: 20px;
+    }
+
+    button.equal:hover {
+        background: #e765ac;
+    }
+
+    button.equal:active {
+        transform: scale(0.9);
+    }
+
+    #historyToggle {
+        background: #d331b6; /* same as operator for history button */
+        border-radius: 10px;
+        border: none;
+        padding: 10px;
+        font-weight: bold;
+        width: 300px;
+        cursor: pointer;
+        transition: 0.2s;
+        font-family: Georgia, 'Times New Roman', Times, serif;
+        color: white;
+        margin-top: 10px;
+    }
+
+    #historyToggle:hover {
+        background: #c82d7b;
+    }
+
+    #historyContainer {
+        margin-top: 20px;
+        background: #fce4f3;
+        border: 2px solid #d296b5;
+        border-radius: 10px;
+        padding: 10px;
+        width: 300px;
+        max-height: 150px;
+        overflow-y: auto;
+        text-align: left;
+        display: none;
+        font-family: Georgia, 'Times New Roman', Times, serif;
+        color: #852656;
+    }
+
+    #historyContainer h3 {
+        margin-top: 0;
+        color: #d12c7e;
+    }
+
+    #historyList {
+        margin: 0;
+        padding-left: 20px;
+        font-size: 14px;
+    }
+</style>
+</head>
+<body>
+
+<div class="calc-container">
+    <h2>CALCULATOR</h2>
+
+    <input type="text" id="display" disabled>
+
+    <div class="buttons">
+        <button class="numeric" onclick="press('7')">7</button>
+        <button class="numeric" onclick="press('8')">8</button>
+        <button class="numeric" onclick="press('9')">9</button>
+        <button class="operator" onclick="press('/')">÷</button>
+
+        <button class="numeric" onclick="press('4')">4</button>
+        <button class="numeric" onclick="press('5')">5</button>
+        <button class="numeric" onclick="press('6')">6</button>
+        <button class="operator" onclick="press('*')">×</button>
+
+        <button class="numeric" onclick="press('1')">1</button>
+        <button class="numeric" onclick="press('2')">2</button>
+        <button class="numeric" onclick="press('3')">3</button>
+        <button class="operator" onclick="press('-')">−</button>
+
+        <button class="numeric" onclick="press('0')">0</button>
+        <button class="numeric" onclick="press('.')">.</button>
+        <button class="clear" onclick="clearDisplay()">DEL</button>
+        <button class="operator" onclick="press('+')">+</button>
+
+        <button class="equal" onclick="calculate()">=</button>
+    </div>
+</div>
+
+<button id="historyToggle">View History</button>
+
+<div id="historyContainer">
+    <h3>Calculation History</h3>
+    <ul id="historyList"></ul>
+</div>
+
+<script>
+    const display = document.getElementById("display");
+    const historyContainer = document.getElementById("historyContainer");
+    const historyList = document.getElementById("historyList");
+    const historyToggle = document.getElementById("historyToggle");
+
+    let history = [];
+
+    function press(val) {
+        display.value += val;
+    }
+
+    function clearDisplay() {
+        display.value = "";
+    }
+
+    function calculate() {
+        try {
+            const expression = display.value;
+            let result = eval(expression);
+            if (result === undefined) throw "Invalid Calculation";
+            history.push(`${expression} = ${result}`);
+            display.value = result;
+        } catch {
+            display.value = "Error";
+        }
+    }
+
+    historyToggle.addEventListener("click", () => {
+        if (historyContainer.style.display === "none" || historyContainer.style.display === "") {
+            updateHistory();
+            historyContainer.style.display = "block";
+            historyToggle.textContent = "Hide History";
+        } else {
+            historyContainer.style.display = "none";
+            historyToggle.textContent = "View History";
+        }
+    });
+
+    function updateHistory() {
+        historyList.innerHTML = "";
+        if (history.length === 0) {
+            historyList.innerHTML = "<li>No calculation history yet.</li>";
+            return;
+        }
+        history.slice().reverse().forEach(item => {
+            let li = document.createElement("li");
+            li.textContent = item;
+            historyList.appendChild(li);
+        });
+    }
+</script>
+
+</body>
+</html>
